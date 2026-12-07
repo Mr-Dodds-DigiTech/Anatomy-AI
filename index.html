@@ -1,0 +1,298 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Anatomy AI Lab</title><style>
+:root{--bg:#06111d;--panel:#0d1d2c;--line:#294860;--ink:#eef8ff;--muted:#a9bfd1;--a:#37c9ef;--g:#59e28c;--red:#ff667a}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 20% 0,#173b58,#06111d 48%);color:var(--ink);font:15px/1.45 system-ui,Segoe UI,sans-serif}.wrap{max-width:1450px;margin:auto;padding:16px}header{display:flex;justify-content:space-between;gap:15px;margin-bottom:12px}h1{margin:0;font-size:clamp(29px,4vw,44px);letter-spacing:-.04em}header p{margin:3px 0;color:var(--muted)}.badge{height:max-content;padding:7px 11px;border:1px solid #236473;border-radius:20px;background:#0a2933;color:#b1f3df}.grid{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:15px}.stage{position:relative;min-height:710px;overflow:hidden;border:1px solid var(--line);border-radius:24px;background:#02070b}.stage video,.stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.mirrored{transform:scaleX(-1)}#gl,#lm{pointer-events:none}.setup{position:absolute;z-index:10;inset:0;display:grid;place-items:center;text-align:center;padding:25px;background:#06111df0}.setup>div{max-width:620px}.setup h2{font-size:30px;margin:0}.primary{border:0;border-radius:13px;padding:13px 18px;font-weight:800;color:#fff;background:linear-gradient(135deg,#36c9f2,#675cf4);cursor:pointer}.small{font-size:12px;color:var(--muted)}.warn{color:#ffd39e}.status{position:absolute;z-index:5;top:14px;left:14px;background:#06111ddd;border:1px solid #ffffff25;border-radius:11px;padding:8px 11px}.status i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ffb84d;margin-right:8px}.side{display:flex;flex-direction:column;gap:12px}.card{padding:15px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(160deg,#10263a,#091622)}.card h2{font-size:16px;margin:0 0 10px}.layers{display:grid;gap:7px}.layer,.ghost{padding:10px;border:1px solid #31516b;border-radius:11px;background:#091724;color:var(--ink);cursor:pointer}.layer{text-align:left}.layer.active{border-color:var(--a);box-shadow:inset 4px 0 var(--a);background:#123049}.row{display:flex;justify-content:space-between}input[type=range]{width:100%}.meter{height:8px;border-radius:8px;background:#051019;overflow:hidden}.meter div{height:100%;width:0;background:linear-gradient(90deg,var(--red),#ffd166,var(--g))}.actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}.modal{position:absolute;z-index:12;left:16px;top:62px;display:none;max-width:min(440px,calc(100% - 32px))}.modal.open{display:block}.dialog{padding:18px 20px 14px;border:1px solid #4f7692;border-radius:18px;background:#0b1c2bf2;box-shadow:0 12px 40px #000a;backdrop-filter:blur(6px)}.dialog h2{font-size:26px;margin:2px 0 8px;line-height:1.15}.sys{text-transform:uppercase;letter-spacing:.12em;color:var(--a);font-size:12px;font-weight:800}.about{margin:0 0 8px;color:var(--ink)}.facts{margin:0 0 8px;padding-left:20px;color:var(--muted)}.facts li{margin:3px 0}.tbar{height:4px;margin-top:10px;border-radius:4px;background:#1c3a52;overflow:hidden}.tbar i{display:block;height:100%;background:var(--a);transform-origin:left}@keyframes drain{from{transform:scaleX(1)}to{transform:scaleX(0)}}.closes{font-size:12px;color:var(--muted);margin-top:6px}.close{float:right;margin-left:12px}.flip{position:absolute;z-index:6;top:14px;right:14px;padding:8px 12px;border:1px solid #ffffff30;border-radius:11px;background:#06111ddd;color:var(--ink);cursor:pointer;font-weight:700}.flip:disabled{opacity:.5}.dwell{position:absolute;z-index:7;width:64px;height:64px;display:none;border-radius:50%;background:conic-gradient(var(--a) var(--p),#fff2 0);transform:translate(-50%,-50%)}.dwell:after{content:'';position:absolute;inset:8px;border-radius:50%;background:#06111ddd}@media(max-width:850px){.grid{grid-template-columns:1fr}.stage{min-height:72vh}header{flex-direction:column}}
+</style></head><body><main class="wrap"><header><div><h1>Anatomy AI Lab</h1><p>Real named 3D anatomy, registered to live body, finger and jaw tracking.</p></div><div class="badge">● On-device tracking · no recording</div></header><div class="grid"><section class="stage" id="stage"><video id="video" class="mirrored" autoplay muted playsinline></video><canvas id="gl" class="mirrored"></canvas><canvas id="lm" class="mirrored"></canvas><div class="status" id="status"><i></i><span>Ready</span></div><div class="dwell" id="dwell"></div><div class="setup" id="setup"><div><h2>Step into Anatomy AI Lab</h2><p>Stand far enough back for your head, hands and feet to be visible. The 3D anatomical model is aligned to your tracked body.</p><button class="primary" id="start">Enable camera and load anatomy</button><p class="small" id="diag"></p><p class="small warn">Educational visualisation only. Not medical imaging and not for diagnosis.</p></div></div><button class="flip" id="flip" title="Switch camera">⟲ Switch camera</button><div class="modal" id="modal"><article class="dialog"><button class="ghost close" id="close">Close</button><div class="sys" id="sys"></div><h2 id="name"></h2><p class="about" id="about"></p><ul class="facts" id="facts"></ul><div class="tbar"><i id="tbar"></i></div><div class="closes">Closes automatically in <span id="secs">10</span>s</div></article></div></section><aside class="side"><section class="card"><h2>Anatomical system</h2><div class="layers"><button class="layer active" data-system="skeleton"><b>Skeleton</b><br><span class="small">Individually named bone meshes</span></button><button class="layer" data-system="nerves"><b>Nervous system</b><br><span class="small">Brain, spinal cord and a full-body nerve network</span></button><button class="layer" data-system="organs"><b>Major organs</b><br><span class="small">Separately selectable organ meshes</span></button></div></section><section class="card"><h2>Display</h2><div class="row"><label>Opacity</label><output id="out">78%</output></div><input id="opacity" type="range" min="20" max="100" value="78"><label><input id="markers" type="checkbox"> Show tracking landmarks</label></section><section class="card"><h2>Tracking</h2><strong id="quality">Waiting for camera</strong><div class="meter"><div id="bar"></div></div><p class="small" id="hint">Use even lighting and show your whole body.</p><p class="small" id="trk">Hands: – · Jaw: –</p></section><section class="card"><h2>Controls</h2><div class="actions"><button class="ghost" id="mirror">Mirror on</button><button class="ghost" id="full">Full screen</button><button class="ghost" id="camera" style="grid-column:1/-1">Switch camera</button></div></section><section class="card"><h2>Point to identify</h2><p class="small">Extend one index finger, point at a visible structure and hold for 0.7 seconds. The structure highlights, then a card with its name and facts appears for 10 seconds. Open your mouth to move the jaw; move your fingers to move the hand bones.</p></section><section class="card"><p class="small">Models: Open Anatomy 3D, CC BY 4.0, adapted from BodyParts3D © DBCLS, Human Reference Atlas (HuBMAP), and MakeHuman. Application uses Three.js and MediaPipe Tasks Vision.</p></section></aside></div></main>
+<script>
+(function(){
+ const q=s=>document.querySelector(s), btn=q('#start'), diag=q('#diag'), video=q('#video'), status=q('#status span'), dot=q('#status i');
+ window.AAL={stream:null,cameraReady:false,setStage:function(t,kind){status.textContent=t;diag.textContent=t;dot.style.background=kind==='ok'?'#59e28c':kind==='err'?'#ff667a':'#ffb84d';}};
+ function explain(e){if(e.name==='NotAllowedError')return 'Camera permission blocked. Select the camera icon in the address bar, choose Allow, then reload.';if(e.name==='NotFoundError')return 'No camera was found on this device.';if(e.name==='NotReadableError')return 'Camera is busy or blocked. Close Teams or Zoom and check Windows Settings > Privacy & security > Camera.';if(!navigator.mediaDevices?.getUserMedia)return 'Camera API unavailable. Open this site in current Edge or Chrome over HTTPS.';return 'Camera error: '+(e.message||e.name||'unknown error');}
+ async function cameraFirst(){
+  btn.disabled=true; btn.textContent='Connecting camera…'; window.AAL.setStage('Requesting camera permission…');
+  try{const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},audio:false});window.AAL.stream=stream;video.srcObject=stream;await video.play();window.AAL.cameraReady=true;window.AAL.setStage('Camera connected. Loading 3D application…','ok');btn.textContent='Camera connected';
+   let waited=0; const timer=setInterval(()=>{waited++; if(window.startAnatomyApp){clearInterval(timer);window.startAnatomyApp();}else if(location.protocol==='file:'&&waited>=5||waited>=300){clearInterval(timer);window.AAL.setStage('Camera works, but the 3D application could not start. If you opened index.html straight from disk, serve the folder over http(s) instead (GitHub Pages, or run: python -m http.server). Otherwise open F12 > Console.','err');btn.disabled=false;btn.textContent='Retry application';btn.onclick=()=>location.reload();}},200);
+  }catch(e){console.error(e);window.AAL.setStage(explain(e),'err');btn.disabled=false;btn.textContent='Try camera again';}
+ }
+ btn.addEventListener('click',cameraFirst);
+ diag.textContent=(window.isSecureContext?'Secure context':'Restricted context')+' · '+(navigator.mediaDevices?.getUserMedia?'camera API ready':'camera API unavailable')+' · '+(navigator.onLine?'online':'offline');
+ window.addEventListener('beforeunload',()=>window.AAL.stream?.getTracks().forEach(t=>t.stop()));
+})();
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.181.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.181.1/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {POSE_LINES,createRig,Tracker,HandTracker,OneEuro,makeView,toScreen,screenToWorld,weightsFor,blend,jawMatrix,JAW_MAX,mouthOpenness,splitTriangles} from './tracking.js';
+import {buildNerves} from './nerves.js';
+import {infoFor} from './info.js';
+
+const $=q=>document.querySelector(q),video=$('#video'),canvas=$('#gl'),lmCanvas=$('#lm'),stage=$('#stage'),dwell=$('#dwell');
+const MODEL_URL='model.glb',SHOW_SECONDS=10,PICK_R=.03,R_SCALE=1.5;
+const FACE_URL='https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/latest/face_landmarker.task';
+let renderer,scene,camera,pose,hands,face=null,stream,running=false,started=false,last=-1,lastTs=0,system='skeleton',alpha=.78,mirrored=true,
+    hover=null,hoverAt=0,modal=false,tracked=false,lostFrames=0,lastMats=null,errShown=false,view=null,tracker=null,rig=null,handTracker=null,
+    jawPivot=[0,1.495,-.003],jawOpen=0,blockObj=null,modalTimer=null,countTimer=null,handsNow={l:null,r:null},handSeen={l:-9,r:-9},handActive={l:false,r:false};
+const ray=new THREE.Raycaster(),meshState=new Map(),tmp=new Float64Array(16),m4=new THREE.Matrix4(),jawM4=new THREE.Matrix4(),jawF=new OneEuro(1.5,6,1.2),handRig={l:null,r:null};
+let selectables=[];
+const CATALOG={"ankle_l": {"key": "ankle_l", "label": "Ankle Joint (L)", "system": "joints", "category": "Musculoskeletal", "color": "#ff9a3c", "anchor": [0.0877, 0.0658, -0.0368], "anchorFemale": [0.129, 0.0691, -0.0252]}, "ankle_r": {"key": "ankle_r", "label": "Ankle Joint (R)", "system": "joints", "category": "Musculoskeletal", "color": "#ff9a3c", "anchor": [-0.0867, 0.0658, -0.0374], "anchorFemale": [-0.129, 0.0691, -0.0252]}, "elbow_l": {"key": "elbow_l", "label": "Elbow Joint (L)", "system": "joints", "category": "Musculoskeletal", "color": "#ff9a3c", "anchor": [0.2106, 1.1238, -0.0315], "anchorFemale": [0.1899, 1.0517, -0.0307]}, "elbow_r": {"key": "elbow_r", "label": "Elbow Joint (R)", "system": "joints", "category": "Musculoskeletal", "color": "#ff9a3c", "anchor": [-0.2098, 1.1239, -0.0319], "anchorFemale": [-0.1899, 1.0519, -0.0307]}, "hip_l": {"key": "hip_l", "label": "Hip Joint (L)", "system": "joints", "category": "Musculoskeletal", "color": "#ff9a3c", "anchor": [0.0966, 0.8944, -0.024], "anchorFemale": [0.096, 0.8304, -0.038]}, "hip_r": {"key": "hip_r", "label": "Hip Joint (R)", "system": "joints", "category": "Musculoskeletal", "color": "#ff9a3c", "anchor": [-0.0948, 0.8943, -0.0244], "anchorFemale": [-0.096, 0.8305, -0.038]}, "knee_l": {"key": "knee_l", "label": "Knee Joint (L)", "system": "joints", "category": "Musculoskeletal", "color": "#ff9a3c", "anchor": [0.0765, 0.4495, -0.025], "anchorFemale": [0.1178, 0.4544, -0.0071]}, "knee_r": {"key": "knee_r", "label": "Knee Joint (R)", "system": "joints", "category": "Musculoskeletal", "color": "#ff9a3c", "anchor": [-0.074, 0.4496, -0.025], "anchorFemale": [-0.1178, 0.4544, -0.007]}, "shoulder_l": {"key": "shoulder_l", "label": "Shoulder Joint (L)", "system": "joints", "category": "Musculoskeletal", "color": "#ff9a3c", "anchor": [0.1669, 1.3958, -0.0212], "anchorFemale": [0.1563, 1.2876, -0.0346]}, "shoulder_r": {"key": "shoulder_r", "label": "Shoulder Joint (R)", "system": "joints", "category": "Musculoskeletal", "color": "#ff9a3c", "anchor": [-0.1648, 1.394, -0.0181], "anchorFemale": [-0.1563, 1.2878, -0.0346]}, "wrist_l": {"key": "wrist_l", "label": "Wrist Joint (L)", "system": "joints", "category": "Musculoskeletal", "color": "#ff9a3c", "anchor": [0.2519, 0.8912, 0.0137], "anchorFemale": [0.2195, 0.8405, -0.0155]}, "wrist_r": {"key": "wrist_r", "label": "Wrist Joint (R)", "system": "joints", "category": "Musculoskeletal", "color": "#ff9a3c", "anchor": [-0.2533, 0.8911, 0.014], "anchorFemale": [-0.2194, 0.8404, -0.0155]}, "abdominal_muscles": {"key": "abdominal_muscles", "label": "Abdominal Wall Muscles", "system": "muscles", "category": "Musculoskeletal", "color": "#b5463d"}, "back_muscles_l": {"key": "back_muscles_l", "label": "Back Muscles (L)", "system": "muscles", "category": "Musculoskeletal", "color": "#b5463d"}, "back_muscles_r": {"key": "back_muscles_r", "label": "Back Muscles (R)", "system": "muscles", "category": "Musculoskeletal", "color": "#b5463d"}, "calf_l": {"key": "calf_l", "label": "Calf Muscles (L)", "system": "muscles", "category": "Musculoskeletal", "color": "#b5463d"}, "calf_r": {"key": "calf_r", "label": "Calf Muscles (R)", "system": "muscles", "category": "Musculoskeletal", "color": "#b5463d"}, "chest_muscles_l": {"key": "chest_muscles_l", "label": "Chest (Pectoral) Muscle (L)", "system": "muscles", "category": "Musculoskeletal", "color": "#b5463d"}, "chest_muscles_r": {"key": "chest_muscles_r", "label": "Chest (Pectoral) Muscle (R)", "system": "muscles", "category": "Musculoskeletal", "color": "#b5463d"}, "deltoid_l": {"key": "deltoid_l", "label": "Deltoid (Shoulder) (L)", "system": "muscles", "category": "Musculoskeletal", "color": "#b5463d"}, "deltoid_r": {"key": "deltoid_r", "label": "Deltoid (Shoulder) (R)", "system": "muscles", "category": "Musculoskeletal", "color": "#b5463d"}, "diaphragm": {"key": "diaphragm", "label": "Diaphragm", "system": "muscles", "category": "Respiratory", "color": "#b85a4a"}, "foot_muscles_l": {"key": "foot_muscles_l", "label": "Foot Muscles (L)", "system": "muscles", "category": "Musculoskeletal", "color": "#b5463d"}, "foot_muscles_r": {"key": "foot_muscles_r", "label": "Foot Muscles (R)", "system": "muscles", "category": "Musculoskeletal", "color": "#b5463d"}, "forearm_muscles_l": {"key": "forearm_muscles_l", "label": "Forearm Muscles (L)", "system": "muscles", "category": "Musculoskeletal", "color": "#b5463d"}, "forearm_muscles_r": {"key": "forearm_muscles_r", "label": "Forearm Muscles (R)", "system": "muscles", "category": "Musculoskeletal", "color": "#b5463d"}, "gluteal_l": {"key": "gluteal_l", "label": "Gluteal Muscles (L)", "system": "muscles", "category": "Musculoskeletal", "color": "#b5463d"}, "gluteal_r": {"key": "gluteal_r", "label": "Gluteal Muscles (R)", "system": "muscles", "category": "Musculoskeletal", "color": "#b5463d"}, "hamstrings_l": {"key": "hamstrings_l", "label": "Hamstrings (Back Thigh) (L)", "system": "muscles", "category": "Musculoskeletal", "color": "#b5463d"}, "hamstrings_r": {"key": "hamstrings_r", "label": "Hamstrings (Back Thigh) (R)", "system": "muscles", "category": "Musculoskeletal", "color": "#b5463d"}, "hand_muscles_l": {"key": "hand_muscles_l", "label": "Hand Muscles (L)", "system": "muscles", "category": "Musculoskeletal", "color": "#b5463d"}, "hand_muscles_r": {"key": "hand_muscles_r", "label": "Hand Muscles (R)", "system": "muscles", "category": "Musculoskeletal", "color": "#b5463d"}, "iliopsoas_l": {"key": "iliopsoas_l", "label": "Hip Flexor (Iliopsoas) (L)", "system": "muscles", "category": "Musculoskeletal", "color": "#b5463d"}, "iliopsoas_r": {"key": "iliopsoas_r", "label": "Hip Flexor (Iliopsoas) (R)", "system": "muscles", "category": "Musculoskeletal", "color": "#b5463d"}, "adductors_l": {"key": "adductors_l", "label": "Inner Thigh (Adductors) (L)", "system": "muscles", "category": "Musculoskeletal", "color": "#b5463d"}, "adductors_r": {"key": "adductors_r", "label": "Inner Thigh (Adductors) (R)", "system": "muscles", "category": "Musculoskeletal", "color": "#b5463d"}, "intercostals_l": {"key": "intercostals_l", "label": "Intercostal Muscles (L)", "system": "muscles", "category": "Respiratory", "color": "#b5463d"}, "intercostals_r": {"key": "intercostals_r", "label": "Intercostal Muscles (R)", "system": "muscles", "category": "Respiratory", "color": "#b5463d"}, "neck_muscles_l": {"key": "neck_muscles_l", "label": "Neck Muscles (L)", "system": "muscles", "category": "Musculoskeletal", "color": "#b5463d"}, "neck_muscles_r": {"key": "neck_muscles_r", "label": "Neck Muscles (R)", "system": "muscles", "category": "Musculoskeletal", "color": "#b5463d"}, "pelvic_floor": {"key": "pelvic_floor", "label": "Pelvic Floor", "system": "muscles", "category": "Renal / Urinary", "color": "#b5463d"}, "quadriceps_l": {"key": "quadriceps_l", "label": "Quadriceps (Front Thigh) (L)", "system": "muscles", "category": "Musculoskeletal", "color": "#b5463d"}, "quadriceps_r": {"key": "quadriceps_r", "label": "Quadriceps (Front Thigh) (R)", "system": "muscles", "category": "Musculoskeletal", "color": "#b5463d"}, "rotator_cuff_l": {"key": "rotator_cuff_l", "label": "Rotator Cuff (L)", "system": "muscles", "category": "Musculoskeletal", "color": "#b5463d"}, "rotator_cuff_r": {"key": "rotator_cuff_r", "label": "Rotator Cuff (R)", "system": "muscles", "category": "Musculoskeletal", "color": "#b5463d"}, "shin_muscles_l": {"key": "shin_muscles_l", "label": "Shin Muscles (L)", "system": "muscles", "category": "Musculoskeletal", "color": "#b5463d"}, "shin_muscles_r": {"key": "shin_muscles_r", "label": "Shin Muscles (R)", "system": "muscles", "category": "Musculoskeletal", "color": "#b5463d"}, "shoulder_muscles_l": {"key": "shoulder_muscles_l", "label": "Shoulder Girdle Muscles (L)", "system": "muscles", "category": "Musculoskeletal", "color": "#b5463d"}, "shoulder_muscles_r": {"key": "shoulder_muscles_r", "label": "Shoulder Girdle Muscles (R)", "system": "muscles", "category": "Musculoskeletal", "color": "#b5463d"}, "trapezius_l": {"key": "trapezius_l", "label": "Trapezius (L)", "system": "muscles", "category": "Musculoskeletal", "color": "#b5463d"}, "trapezius_r": {"key": "trapezius_r", "label": "Trapezius (R)", "system": "muscles", "category": "Musculoskeletal", "color": "#b5463d"}, "upper_arm_muscles_l": {"key": "upper_arm_muscles_l", "label": "Upper Arm Muscles (L)", "system": "muscles", "category": "Musculoskeletal", "color": "#b5463d"}, "upper_arm_muscles_r": {"key": "upper_arm_muscles_r", "label": "Upper Arm Muscles (R)", "system": "muscles", "category": "Musculoskeletal", "color": "#b5463d"}, "cranial_nerves": {"key": "cranial_nerves", "label": "Cranial & Eye Nerves", "system": "nerves", "category": "Neurological", "color": "#f2c14e"}, "spinal_cord": {"key": "spinal_cord", "label": "Spinal Cord", "system": "nerves", "category": "Neurological", "color": "#f2d27a"}, "adrenal_l": {"key": "adrenal_l", "label": "Adrenal Gland (L)", "system": "organs", "category": "Endocrine", "color": "#e0c068"}, "adrenal_r": {"key": "adrenal_r", "label": "Adrenal Gland (R)", "system": "organs", "category": "Endocrine", "color": "#e0c068"}, "appendix": {"key": "appendix", "label": "Appendix", "system": "organs", "category": "Digestive", "color": "#c9847a"}, "brain": {"key": "brain", "label": "Brain", "system": "organs", "category": "Neurological", "color": "#e4aaa6"}, "brainstem": {"key": "brainstem", "label": "Brainstem", "system": "organs", "category": "Neurological", "color": "#cf8f8f"}, "breast_l": {"key": "breast_l", "label": "Breast (L)", "system": "organs", "category": "Reproductive", "color": "#f0a8a0", "sex": "female"}, "breast_r": {"key": "breast_r", "label": "Breast (R)", "system": "organs", "category": "Reproductive", "color": "#f0a8a0", "sex": "female"}, "bronchi": {"key": "bronchi", "label": "Bronchi", "system": "organs", "category": "Respiratory", "color": "#e3b7ad"}, "cerebellum": {"key": "cerebellum", "label": "Cerebellum", "system": "organs", "category": "Neurological", "color": "#d99a9a"}, "esophagus": {"key": "esophagus", "label": "Esophagus", "system": "organs", "category": "Digestive", "color": "#c98a7a"}, "eye_l": {"key": "eye_l", "label": "Eye (L)", "system": "organs", "category": "Eye / Sensory", "color": "#f4f1ea"}, "eye_r": {"key": "eye_r", "label": "Eye (R)", "system": "organs", "category": "Eye / Sensory", "color": "#f4f1ea"}, "fallopian_tubes": {"key": "fallopian_tubes", "label": "Fallopian Tubes", "system": "organs", "category": "Reproductive", "color": "#d98a8f", "sex": "female"}, "gallbladder": {"key": "gallbladder", "label": "Gallbladder & Bile Ducts", "system": "organs", "category": "Digestive", "color": "#6b8e5a"}, "heart": {"key": "heart", "label": "Heart", "system": "organs", "category": "Cardiovascular", "color": "#b8352c"}, "kidney_l": {"key": "kidney_l", "label": "Kidney (L)", "system": "organs", "category": "Renal / Urinary", "color": "#8a3f35"}, "kidney_r": {"key": "kidney_r", "label": "Kidney (R)", "system": "organs", "category": "Renal / Urinary", "color": "#8a3f35"}, "colon": {"key": "colon", "label": "Large Intestine (Colon)", "system": "organs", "category": "Digestive", "color": "#c07a64"}, "larynx": {"key": "larynx", "label": "Larynx (Voice Box)", "system": "organs", "category": "Respiratory", "color": "#d8b8a6"}, "liver": {"key": "liver", "label": "Liver", "system": "organs", "category": "Digestive", "color": "#8a4a2e"}, "lung_l": {"key": "lung_l", "label": "Lung (L)", "system": "organs", "category": "Respiratory", "color": "#e8a5a0"}, "lung_r": {"key": "lung_r", "label": "Lung (R)", "system": "organs", "category": "Respiratory", "color": "#e8a5a0"}, "reproductive": {"key": "reproductive", "label": "Male Reproductive Organs", "system": "organs", "category": "Reproductive", "color": "#d6a08c", "sex": "male"}, "ovary_l": {"key": "ovary_l", "label": "Ovary (L)", "system": "organs", "category": "Reproductive", "color": "#e8b36a", "sex": "female"}, "ovary_r": {"key": "ovary_r", "label": "Ovary (R)", "system": "organs", "category": "Reproductive", "color": "#e8b36a", "sex": "female"}, "pancreas": {"key": "pancreas", "label": "Pancreas", "system": "organs", "category": "Endocrine", "color": "#e2c08d"}, "pharynx": {"key": "pharynx", "label": "Pharynx (Throat)", "system": "organs", "category": "Oral / ENT", "color": "#c98a7a"}, "pituitary": {"key": "pituitary", "label": "Pituitary Gland", "system": "organs", "category": "Endocrine", "color": "#e0a050"}, "prostate": {"key": "prostate", "label": "Prostate", "system": "organs", "category": "Reproductive", "color": "#c98f86", "sex": "male"}, "salivary_glands": {"key": "salivary_glands", "label": "Salivary Glands", "system": "organs", "category": "Oral / ENT", "color": "#e3c7a0"}, "small_intestine": {"key": "small_intestine", "label": "Small Intestine", "system": "organs", "category": "Digestive", "color": "#d99a88"}, "spleen": {"key": "spleen", "label": "Spleen", "system": "organs", "category": "Immune / Lymphatic", "color": "#7a3f4a"}, "stomach": {"key": "stomach", "label": "Stomach", "system": "organs", "category": "Digestive", "color": "#d49383"}, "thymus": {"key": "thymus", "label": "Thymus", "system": "organs", "category": "Immune / Lymphatic", "color": "#e8c3b5"}, "tongue": {"key": "tongue", "label": "Tongue", "system": "organs", "category": "Oral / ENT", "color": "#cf7d7d"}, "trachea": {"key": "trachea", "label": "Trachea", "system": "organs", "category": "Respiratory", "color": "#d7a9a0"}, "ureter_l": {"key": "ureter_l", "label": "Ureter (L)", "system": "organs", "category": "Renal / Urinary", "color": "#b07a70"}, "ureter_r": {"key": "ureter_r", "label": "Ureter (R)", "system": "organs", "category": "Renal / Urinary", "color": "#b07a70"}, "bladder": {"key": "bladder", "label": "Urinary Bladder", "system": "organs", "category": "Renal / Urinary", "color": "#d9a36a"}, "uterus": {"key": "uterus", "label": "Uterus", "system": "organs", "category": "Reproductive", "color": "#d9737a", "sex": "female"}, "vagina": {"key": "vagina", "label": "Vagina", "system": "organs", "category": "Reproductive", "color": "#cf8a86", "sex": "female"}, "spine_cervical": {"key": "spine_cervical", "label": "Cervical Spine (Neck)", "system": "skeleton", "category": "Musculoskeletal", "color": "#efe6d2"}, "clavicle_l": {"key": "clavicle_l", "label": "Collarbone (L)", "system": "skeleton", "category": "Musculoskeletal", "color": "#efe6d2"}, "clavicle_r": {"key": "clavicle_r", "label": "Collarbone (R)", "system": "skeleton", "category": "Musculoskeletal", "color": "#efe6d2"}, "foot_l": {"key": "foot_l", "label": "Foot (L)", "system": "skeleton", "category": "Musculoskeletal", "color": "#efe6d2"}, "foot_r": {"key": "foot_r", "label": "Foot (R)", "system": "skeleton", "category": "Musculoskeletal", "color": "#efe6d2"}, "forearm_l": {"key": "forearm_l", "label": "Forearm Bones (L)", "system": "skeleton", "category": "Musculoskeletal", "color": "#efe6d2"}, "forearm_r": {"key": "forearm_r", "label": "Forearm Bones (R)", "system": "skeleton", "category": "Musculoskeletal", "color": "#efe6d2"}, "hand_l": {"key": "hand_l", "label": "Hand (L)", "system": "skeleton", "category": "Musculoskeletal", "color": "#efe6d2"}, "hand_r": {"key": "hand_r", "label": "Hand (R)", "system": "skeleton", "category": "Musculoskeletal", "color": "#efe6d2"}, "mandible": {"key": "mandible", "label": "Jaw (Mandible)", "system": "skeleton", "category": "Musculoskeletal", "color": "#efe6d2"}, "patella_l": {"key": "patella_l", "label": "Kneecap (L)", "system": "skeleton", "category": "Musculoskeletal", "color": "#efe6d2"}, "patella_r": {"key": "patella_r", "label": "Kneecap (R)", "system": "skeleton", "category": "Musculoskeletal", "color": "#efe6d2"}, "spine_lumbar": {"key": "spine_lumbar", "label": "Lumbar Spine (Lower Back)", "system": "skeleton", "category": "Musculoskeletal", "color": "#efe6d2"}, "pelvis": {"key": "pelvis", "label": "Pelvis & Sacrum", "system": "skeleton", "category": "Musculoskeletal", "color": "#efe6d2"}, "ribs_l": {"key": "ribs_l", "label": "Ribs (L)", "system": "skeleton", "category": "Musculoskeletal", "color": "#efe6d2"}, "ribs_r": {"key": "ribs_r", "label": "Ribs (R)", "system": "skeleton", "category": "Musculoskeletal", "color": "#efe6d2"}, "lower_leg_l": {"key": "lower_leg_l", "label": "Shin Bones (L)", "system": "skeleton", "category": "Musculoskeletal", "color": "#efe6d2"}, "lower_leg_r": {"key": "lower_leg_r", "label": "Shin Bones (R)", "system": "skeleton", "category": "Musculoskeletal", "color": "#efe6d2"}, "scapula_l": {"key": "scapula_l", "label": "Shoulder Blade (L)", "system": "skeleton", "category": "Musculoskeletal", "color": "#efe6d2"}, "scapula_r": {"key": "scapula_r", "label": "Shoulder Blade (R)", "system": "skeleton", "category": "Musculoskeletal", "color": "#efe6d2"}, "skull": {"key": "skull", "label": "Skull", "system": "skeleton", "category": "Musculoskeletal", "color": "#efe6d2"}, "sternum": {"key": "sternum", "label": "Sternum", "system": "skeleton", "category": "Musculoskeletal", "color": "#efe6d2"}, "teeth": {"key": "teeth", "label": "Teeth & Gums", "system": "skeleton", "category": "Oral / ENT", "color": "#fbf8ef"}, "femur_l": {"key": "femur_l", "label": "Thigh Bone (Femur) (L)", "system": "skeleton", "category": "Musculoskeletal", "color": "#efe6d2"}, "femur_r": {"key": "femur_r", "label": "Thigh Bone (Femur) (R)", "system": "skeleton", "category": "Musculoskeletal", "color": "#efe6d2"}, "spine_thoracic": {"key": "spine_thoracic", "label": "Thoracic Spine", "system": "skeleton", "category": "Musculoskeletal", "color": "#efe6d2"}, "humerus_l": {"key": "humerus_l", "label": "Upper Arm Bone (L)", "system": "skeleton", "category": "Musculoskeletal", "color": "#efe6d2"}, "humerus_r": {"key": "humerus_r", "label": "Upper Arm Bone (R)", "system": "skeleton", "category": "Musculoskeletal", "color": "#efe6d2"}, "skin": {"key": "skin", "label": "Skin", "system": "skin", "category": "Skin", "color": "#e9b596"}, "aorta": {"key": "aorta", "label": "Aorta", "system": "vessels", "category": "Cardiovascular", "color": "#c0392b"}, "arteries_abdomen": {"key": "arteries_abdomen", "label": "Arteries \u2014 Abdomen", "system": "vessels", "category": "Cardiovascular", "color": "#c0392b"}, "arteries_thorax": {"key": "arteries_thorax", "label": "Arteries \u2014 Chest", "system": "vessels", "category": "Cardiovascular", "color": "#c0392b"}, "arteries_head": {"key": "arteries_head", "label": "Arteries \u2014 Head & Neck", "system": "vessels", "category": "Cardiovascular", "color": "#c0392b"}, "arteries_arm_l": {"key": "arteries_arm_l", "label": "Arteries \u2014 Left Arm", "system": "vessels", "category": "Cardiovascular", "color": "#c0392b"}, "arteries_leg_l": {"key": "arteries_leg_l", "label": "Arteries \u2014 Left Leg", "system": "vessels", "category": "Cardiovascular", "color": "#c0392b"}, "arteries_pelvis": {"key": "arteries_pelvis", "label": "Arteries \u2014 Pelvis", "system": "vessels", "category": "Cardiovascular", "color": "#c0392b"}, "arteries_arm_r": {"key": "arteries_arm_r", "label": "Arteries \u2014 Right Arm", "system": "vessels", "category": "Cardiovascular", "color": "#c0392b"}, "arteries_leg_r": {"key": "arteries_leg_r", "label": "Arteries \u2014 Right Leg", "system": "vessels", "category": "Cardiovascular", "color": "#c0392b"}, "carotid_l": {"key": "carotid_l", "label": "Carotid Artery (L)", "system": "vessels", "category": "Cardiovascular", "color": "#c0392b"}, "carotid_r": {"key": "carotid_r", "label": "Carotid Artery (R)", "system": "vessels", "category": "Cardiovascular", "color": "#c0392b"}, "coronary_arteries": {"key": "coronary_arteries", "label": "Coronary Arteries", "system": "vessels", "category": "Cardiovascular", "color": "#d6452f"}, "vena_cava_inferior": {"key": "vena_cava_inferior", "label": "Inferior Vena Cava", "system": "vessels", "category": "Cardiovascular", "color": "#2e6db4"}, "pulmonary_vessels": {"key": "pulmonary_vessels", "label": "Pulmonary Vessels", "system": "vessels", "category": "Cardiovascular", "color": "#8e4bb0"}, "vena_cava_superior": {"key": "vena_cava_superior", "label": "Superior Vena Cava", "system": "vessels", "category": "Cardiovascular", "color": "#2e6db4"}, "veins_abdomen": {"key": "veins_abdomen", "label": "Veins \u2014 Abdomen", "system": "vessels", "category": "Cardiovascular", "color": "#2e6db4"}, "veins_thorax": {"key": "veins_thorax", "label": "Veins \u2014 Chest", "system": "vessels", "category": "Cardiovascular", "color": "#2e6db4"}, "veins_arm_l": {"key": "veins_arm_l", "label": "Veins \u2014 Left Arm", "system": "vessels", "category": "Cardiovascular", "color": "#2e6db4"}, "veins_leg_l": {"key": "veins_leg_l", "label": "Veins \u2014 Left Leg", "system": "vessels", "category": "Cardiovascular", "color": "#2e6db4"}, "veins_pelvis": {"key": "veins_pelvis", "label": "Veins \u2014 Pelvis", "system": "vessels", "category": "Cardiovascular", "color": "#2e6db4"}, "veins_arm_r": {"key": "veins_arm_r", "label": "Veins \u2014 Right Arm", "system": "vessels", "category": "Cardiovascular", "color": "#2e6db4"}, "veins_leg_r": {"key": "veins_leg_r", "label": "Veins \u2014 Right Leg", "system": "vessels", "category": "Cardiovascular", "color": "#2e6db4"}};
+const SYSTEM_NAMES={skeleton:'Skeletal system',nerves:'Nervous system',organs:'Organ system'};
+const NERVOUS_ORGANS=new Set(['brain','cerebellum','brainstem','eye_l','eye_r','pituitary']);   // shown with the nervous system as well
+const HEAD_NERVES=new Set(['trigeminal_nerve','facial_nerve']);
+
+function init3D(){renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,preserveDrawingBuffer:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;scene=new THREE.Scene();camera=new THREE.OrthographicCamera(-1,1,1,-1,.01,100);camera.position.set(0,0,6);camera.lookAt(0,0,0);scene.add(new THREE.HemisphereLight(0xffffff,0x243b52,2.4));const d=new THREE.DirectionalLight(0xffffff,2.2);d.position.set(2,3,5);scene.add(d);new ResizeObserver(resize).observe(stage)}
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h||!renderer)return;renderer.setSize(w,h,false);camera.left=-w/h;camera.right=w/h;camera.top=1;camera.bottom=-1;camera.updateProjectionMatrix()}
+
+// ---------------------------------------------------------------- procedural nerve meshes
+function nerveGeometry(sp){
+  const geos=[];
+  for(const t of sp.tubes){
+    let pts=t.pts;if(pts.length<3)pts=[pts[0],pts[0].map((v,i)=>(v+pts[1][i])/2),pts[1]];
+    const curve=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(p[0],p[1],p[2])),false,'centripetal');
+    geos.push(new THREE.TubeGeometry(curve,Math.max(4,Math.min(40,Math.ceil(curve.getLength()/.012))),t.r*R_SCALE,5,false));
+  }
+  for(const b of sp.beads||[]){const g=new THREE.SphereGeometry(b.r*R_SCALE,8,6);g.translate(b.p[0],b.p[1],b.p[2]);geos.push(g)}
+  const geo=geos.length>1?mergeGeometries(geos,false):geos[0];geos.forEach(g=>{if(g!==geo)g.dispose()});return geo;
+}
+function nerveSegments(sp){const s=[];for(const t of sp.tubes)for(let i=1;i<t.pts.length;i++)s.push(t.pts[i-1][0],t.pts[i-1][1],t.pts[i][0],t.pts[i][1]);return Float32Array.from(s)}
+
+// ---------------------------------------------------------------- tracked hand: bones and finger nerves driven by the 21 hand landmarks
+const BONES=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[0,9],[9,10],[10,11],[11,12],[0,13],[13,14],[14,15],[15,16],[0,17],[17,18],[18,19],[19,20]];
+const boneKind=i=>i%4===0?0:i%4===1?1:i%4===2?2:3;                  // 0 metacarpal, 1 proximal, 2 middle, 3 distal phalanx
+const BONE_R=[.075,.066,.054,.046];
+function makeHandRig(side){
+  const boneMat=new THREE.MeshStandardMaterial({color:CATALOG['hand_'+side]?.color||'#e7dcc3',metalness:0,roughness:.6,transparent:true,opacity:alpha,depthWrite:false});
+  const nerveMat=new THREE.MeshStandardMaterial({color:'#ffd84a',emissive:new THREE.Color('#ffd84a').multiplyScalar(.55),metalness:0,roughness:.5,transparent:true,opacity:Math.min(1,alpha*1.25),depthWrite:false});
+  const cyl=new THREE.CylinderGeometry(.82,1,1,10,1),sph=new THREE.SphereGeometry(1,10,8);
+  const g={bones:new THREE.Group(),nerves:new THREE.Group(),boneM:[],joint:[],nerveM:[],tip:[],hit:[],boneMat,nerveMat};
+  BONES.forEach((b,i)=>{const m=new THREE.Mesh(cyl,boneMat);g.boneM.push(m);g.bones.add(m);
+    const n=new THREE.Mesh(cyl,nerveMat);g.nerveM.push(n);g.nerves.add(n);
+    const h=new THREE.Mesh(cyl,boneMat);h.visible=false;g.hit.push(h);scene.add(h)});
+  for(let k=0;k<21;k++){const j=new THREE.Mesh(sph,boneMat);g.joint.push(j);g.bones.add(j)}
+  for(const k of [4,8,12,16,20]){const t=new THREE.Mesh(sph,nerveMat);g.tip.push(t);g.nerves.add(t)}
+  g.bones.visible=g.nerves.visible=false;scene.add(g.bones);scene.add(g.nerves);g.side=side;return g;
+}
+const Yax=new THREE.Vector3(0,1,0),va=new THREE.Vector3(),vb=new THREE.Vector3(),vd=new THREE.Vector3();
+function place(m,A,B,r){va.set(A[0],A[1],A[2]);vb.set(B[0],B[1],B[2]);vd.subVectors(vb,va);const L=vd.length()||1e-6;m.position.copy(va).addScaledVector(vd,.5);m.quaternion.setFromUnitVectors(Yax,vd.divideScalar(L));m.scale.set(r,L,r)}
+function updateHandRig(g,p){
+  const sc=Math.hypot(p[9][0]-p[0][0],p[9][1]-p[0][1])||.1;                     // hand size in world units
+  BONES.forEach(([a,b],i)=>{const r=sc*BONE_R[boneKind(i)];place(g.boneM[i],p[a],p[b],r);place(g.nerveM[i],p[a],p[b],r*.26);place(g.hit[i],p[a],p[b],r*1.5)});
+  for(let k=0;k<21;k++){const r=sc*(k===0?.09:BONE_R[boneKind(k>0?k-1:0)]*1.12);g.joint[k].position.set(p[k][0],p[k][1],p[k][2]);g.joint[k].scale.setScalar(r)}
+  [4,8,12,16,20].forEach((k,i)=>{g.tip[i].position.set(p[k][0],p[k][1],p[k][2]);g.tip[i].scale.setScalar(sc*.05)});
+  g.hit.forEach((h,i)=>{h.userData.key=system==='nerves'?'digital_nerves':boneKind(i)===0?'metacarpals':'phalanges';h.userData.label=({digital_nerves:'Digital nerves',metacarpals:'Metacarpals',phalanges:'Finger bones (phalanges)'})[h.userData.key]+' ('+g.side.toUpperCase()+')'});
+  g.wrist=p[0];
+}
+
+// ---------------------------------------------------------------- model
+async function loadModel(){
+  const gltf=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(MODEL_URL,e=>{if(e.total)window.AAL.setStage('Loading anatomy '+Math.round(e.loaded/e.total*100)+'%…','ok')});
+  const model=gltf.scene;model.updateMatrixWorld(true);
+  const meshes=[];model.traverse(o=>{if(o.isMesh)meshes.push(o)});                 // collect first: re-parenting while traversing skips meshes
+  const boxOf=o=>new THREE.Box3().setFromObject(o),centers={};
+  meshes.forEach(o=>centers[o.name]=boxOf(o).getCenter(new THREE.Vector3()));
+  // The joints exist only as catalogue anchors (there are no joint meshes in the GLB).
+  const female=meshes.some(o=>o.name==='uterus'),anchors={};
+  for(const k in CATALOG){const c=CATALOG[k];if(c.system==='joints')anchors[k]=female?c.anchorFemale:c.anchor}
+  const hand=s=>[centers['hand_'+s].x,centers['hand_'+s].y];
+  rig=createRig(anchors,{eyeMid:[0,(centers.eye_l.y+centers.eye_r.y)/2],handEnd_l:hand('l'),handEnd_r:hand('r')});
+  tracker=new Tracker(rig);handTracker=new HandTracker();
+  // jaw hinge: top-back of the mandible
+  const mb=meshes.find(o=>o.name==='mandible');if(mb){const b=boxOf(mb);jawPivot=[0,b.max.y-.012,b.min.z+.011]}
+  // the teeth are one mesh: split the lower teeth off so they move with the jaw
+  const teeth=meshes.find(o=>o.name==='teeth');
+  if(teeth&&teeth.geometry.index){
+    const g=teeth.geometry,pos=g.attributes.position,e=teeth.matrixWorld.elements,yOf=i=>e[1]*pos.getX(i)+e[5]*pos.getY(i)+e[9]*pos.getZ(i)+e[13];
+    const {upper,lower}=splitTriangles(g.index.array,yOf,centers.teeth.y);
+    if(upper.length&&lower.length){
+      const lg=new THREE.BufferGeometry();lg.setAttribute('position',pos);if(g.attributes.normal)lg.setAttribute('normal',g.attributes.normal);lg.setIndex(new THREE.BufferAttribute(lower,1));
+      g.setIndex(new THREE.BufferAttribute(upper,1));g.boundingSphere=null;g.boundingBox=null;
+      const low=new THREE.Mesh(lg,teeth.material);low.name='teeth_lower';low.matrixAutoUpdate=false;low.matrix.copy(teeth.matrixWorld);low.matrixWorld.copy(teeth.matrixWorld);
+      CATALOG.teeth_lower={...CATALOG.teeth,key:'teeth_lower',label:'Teeth (lower)'};{const c=boxOf(low).getCenter(new THREE.Vector3());centers.teeth_lower=Number.isFinite(c.y)?c:centers.teeth}meshes.push(low);
+    }
+  }
+  const register=(o,extra)=>{
+    const rest=o.matrixWorld.clone(),c=CATALOG[o.name]||{},sys=new Set([c.system||'other']);if(NERVOUS_ORGANS.has(o.name))sys.add('nerves');
+    o.removeFromParent();o.matrixAutoUpdate=false;o.matrix.copy(rest);o.visible=false;scene.add(o);
+    const col=c.color||'#cccccc';
+    o.material=new THREE.MeshStandardMaterial({color:col,metalness:0,roughness:.65,transparent:true,opacity:alpha,depthWrite:false});
+    const st={rest,systems:sys,weights:weightsFor(o.name,centers[o.name].y,rig),jaw:o.name==='mandible'||o.name==='teeth_lower',k:o.name==='brain'?.45:o.name==='cranial_nerves'||o.name==='spinal_cord'?1.25:1,emissive:0,key:o.name,label:c.label||o.name,
+      handSide:/^hand_[lr]$/.test(o.name)?o.name.slice(-1):null,...extra};
+    meshState.set(o,st);return st;
+  };
+  meshes.forEach(o=>register(o));
+  // procedural nervous system (see nerves.js)
+  for(const sp of buildNerves(anchors)){
+    const geo=nerveGeometry(sp),name=sp.key+(sp.side?'_'+sp.side:'')+'_'+sp.part,o=new THREE.Mesh(geo,new THREE.MeshStandardMaterial());o.name=name;o.matrixAutoUpdate=false;
+    geo.computeBoundingBox();const yc=(geo.boundingBox.min.y+geo.boundingBox.max.y)/2;centers[name]=new THREE.Vector3(0,yc,0);
+    o.matrixWorld.identity();
+    const st=register(o,{systems:new Set(['nerves']),k:1.25,emissive:new THREE.Color(sp.color).multiplyScalar(.55).getHex(),key:sp.key,segs:nerveSegments(sp),jaw:!!sp.jaw,handSide:sp.handSide||null,
+      label:sp.label+(sp.side?' ('+sp.side.toUpperCase()+')':'')});
+    st.weights=sp.seg?[[sp.seg,1]]:HEAD_NERVES.has(sp.key)?[['head',1]]:weightsFor(name,yc,rig);
+    o.material.color.set(sp.color);o.material.emissive.setHex(st.emissive);
+  }
+  handRig.l=makeHandRig('l');handRig.r=makeHandRig('r');
+  setSystem(system);
+}
+
+function applyVisibility(){
+  selectables=[];
+  meshState.forEach((st,o)=>{let vis=tracked&&st.systems.has(system);if(vis&&st.handSide&&handActive[st.handSide])vis=false;o.visible=vis;if(vis)selectables.push(o)});
+  for(const s of ['l','r']){const g=handRig[s];if(!g)continue;const on=tracked&&handActive[s];g.bones.visible=on&&system==='skeleton';g.nerves.visible=on&&system==='nerves'}
+}
+const needFace=()=>system==='skeleton'||system==='nerves';
+function highlight(o,on){if(o?.material?.emissive)o.material.emissive.setHex(on?0x20a8d0:(meshState.get(o)?.emissive||0))}
+function setSystem(s){system=s;if(hover)highlight(hover,false);hover=null;blockObj=null;applyVisibility();if(lastMats)articulate(lastMats);for(const k of ['l','r'])if(handsNow[k]&&handRig[k])updateHandRig(handRig[k],handsNow[k])}
+function setAlpha(a){alpha=a;meshState.forEach((st,o)=>o.material.opacity=Math.min(1,a*st.k));for(const s of ['l','r'])if(handRig[s]){handRig[s].boneMat.opacity=a;handRig[s].nerveMat.opacity=Math.min(1,a*1.25)}}
+
+// every mesh follows the body segment(s) it belongs to (weightsFor in tracking.js); the jaw adds a hinge rotation
+function articulate(mats){
+  meshState.forEach((st,o)=>{if(!o.visible)return;blend(st.weights,mats,tmp);m4.set(...tmp);o.matrix.multiplyMatrices(m4,st.jaw?jawM4:IDENT).multiply(st.rest)});
+  scene.updateMatrixWorld();
+}
+const IDENT=new THREE.Matrix4();
+
+function drawMarkers(res){
+  const w=view.sw,h=view.sh;if(lmCanvas.width!==w||lmCanvas.height!==h){lmCanvas.width=w;lmCanvas.height=h}
+  const c=lmCanvas.getContext('2d');c.clearRect(0,0,w,h);if(!res||!$('#markers').checked)return;
+  const S=p=>[p[0]*h/2+w/2,h/2-p[1]*h/2],P=res.lm.map(S);
+  c.lineWidth=3;c.strokeStyle='#37c9ef';c.beginPath();POSE_LINES.forEach(([a,b])=>{if(res.ok[a]&&res.ok[b]){c.moveTo(...P[a]);c.lineTo(...P[b])}});c.stroke();
+  c.fillStyle='#59e28c';P.forEach((p,i)=>{if(res.ok[i]){c.beginPath();c.arc(p[0],p[1],4,0,7);c.fill()}});
+  c.fillStyle='#ffb84d';for(const s of ['l','r'])if(handsNow[s])handsNow[s].forEach(p=>{const q=S(p);c.beginPath();c.arc(q[0],q[1],3,0,7);c.fill()});
+}
+
+// ---------------------------------------------------------------- pointing and popups
+function extended(h){if(!h)return false;const D=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z),chain=D(h[5],h[6])+D(h[6],h[7])+D(h[7],h[8]);return D(h[5],h[8])/chain>.78&&D(h[0],h[8])>D(h[0],h[6])*1.08}
+function clearPoint(){if(hover)highlight(hover,false);hover=null;dwell.style.display='none'}
+function pickNerve(wx,wy){                                                         // thin nerves are picked by distance to their centre lines
+  let best=null,bd=PICK_R*PICK_R;
+  for(const o of selectables){const st=meshState.get(o);if(!st?.segs)continue;const e=o.matrix.elements,S=st.segs;
+    for(let i=0;i<S.length;i+=4){
+      const ax=e[0]*S[i]+e[4]*S[i+1]+e[12],ay=e[1]*S[i]+e[5]*S[i+1]+e[13],bx=e[0]*S[i+2]+e[4]*S[i+3]+e[12],by=e[1]*S[i+2]+e[5]*S[i+3]+e[13];
+      const dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy,t=l2?Math.max(0,Math.min(1,((wx-ax)*dx+(wy-ay)*dy)/l2)):0,qx=ax+dx*t-wx,qy=ay+dy*t-wy,d=qx*qx+qy*qy;
+      if(d<bd){bd=d;best=o}}}
+  return best;
+}
+function point(f,now){
+  if(modal||!f||!view||!tracked){if(!modal){blockObj=null;if(hover)clearPoint()}dwell.style.display='none';return}
+  // Both video and canvas are mirrored together by CSS, so the raw (unmirrored) position is what the scene needs.
+  const [sx,sy]=toScreen(f,view),[wx,wy]=screenToWorld(sx,sy,view);
+  let obj=pickNerve(wx,wy);
+  if(!obj){
+    const list=selectables.filter(o=>!meshState.get(o)?.segs);
+    for(const s of ['l','r']){const g=handRig[s];if(!g||!handActive[s]||!g.wrist||!(system==='skeleton'||system==='nerves'))continue;
+      if(Math.hypot(wx-g.wrist[0],wy-g.wrist[1])<.5)continue;                       // never select the hand that is doing the pointing
+      list.push(...g.hit)}
+    ray.setFromCamera(new THREE.Vector2(wx/camera.right,wy),camera);
+    obj=ray.intersectObjects(list,false)[0]?.object||null;
+  }
+  if(!obj){blockObj=null;clearPoint();return}
+  if(obj!==blockObj&&blockObj){blockObj=null}
+  if(hover!==obj){if(hover)highlight(hover,false);hover=obj;hoverAt=now;highlight(obj,true)}
+  if(obj===blockObj){dwell.style.display='none';return}                             // just closed: leave and re-enter to open again
+  const p=Math.min(1,(now-hoverAt)/700);
+  dwell.style.display='block';dwell.style.left=(mirrored?view.sw-sx:sx)+'px';dwell.style.top=sy+'px';dwell.style.setProperty('--p',p*360+'deg');
+  if(p>=1)show(obj);
+}
+const pretty=n=>n.replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase());
+function show(o){
+  const st=meshState.get(o),key=o.userData.key||st?.key||o.name,label=o.userData.label||st?.label||CATALOG[o.name]?.label||pretty(o.name),info=infoFor(key);
+  const sys=st?[...st.systems].includes(system)?system:[...st.systems][0]:system;
+  $('#name').textContent=label;$('#sys').textContent=SYSTEM_NAMES[sys]||sys;
+  $('#about').textContent=info?.about||'No notes are available for this structure yet.';
+  const ul=$('#facts');ul.replaceChildren();(info?.facts||[]).forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.appendChild(li)});ul.style.display=info?.facts?.length?'':'none';
+  const bar=$('#tbar');bar.style.animation='none';void bar.offsetWidth;bar.style.animation=`drain ${SHOW_SECONDS}s linear forwards`;
+  $('#modal').classList.add('open');modal=true;dwell.style.display='none';blockObj=o;
+  clearTimeout(modalTimer);clearInterval(countTimer);let left=SHOW_SECONDS;$('#secs').textContent=left;
+  countTimer=setInterval(()=>{left--;$('#secs').textContent=Math.max(0,left)},1000);
+  modalTimer=setTimeout(closeModal,SHOW_SECONDS*1000);                              // auto-close
+}
+function closeModal(){clearTimeout(modalTimer);clearInterval(countTimer);$('#modal').classList.remove('open');modal=false;clearPoint()}
+
+// ---------------------------------------------------------------- start-up
+async function createLandmarker(Cls,vis,path,opts){for(const delegate of['GPU','CPU']){try{return await Cls.createFromOptions(vis,{baseOptions:{modelAssetPath:path,delegate},runningMode:'VIDEO',...opts})}catch(e){console.warn(delegate+' delegate failed',e)}}throw Error('Could not start '+path.split('/').pop())}
+async function start(){
+  if(started)return;started=true;
+  try{
+    stream=window.AAL.stream;if(!stream)throw Error('CAMERA_NOT_READY');
+    window.AAL.setStage('Camera connected · loading 3D engine…','ok');init3D();resize();
+    window.AAL.setStage('3D engine ready · loading anatomical model…','ok');await loadModel();
+    window.AAL.setStage('Anatomy loaded · loading body, hand and face tracking…','ok');
+    const m=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision/vision_bundle.mjs'),vis=await m.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision/wasm');
+    [pose,hands]=await Promise.all([
+      createLandmarker(m.PoseLandmarker,vis,'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/latest/pose_landmarker_full.task',{numPoses:1}),
+      createLandmarker(m.HandLandmarker,vis,'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/latest/hand_landmarker.task',{numHands:2})]);
+    try{face=await createLandmarker(m.FaceLandmarker,vis,FACE_URL,{numFaces:1,outputFaceBlendshapes:true})}catch(e){console.warn('Face tracking unavailable',e);face=null}
+    $('#setup').style.display='none';running=true;$('#status span').textContent='Real anatomy tracking active';$('#status i').style.background='#59e28c';loop();
+  }catch(e){
+    console.error(e);started=false;$('#start').disabled=false;$('#start').textContent='Reload application';$('#start').onclick=()=>location.reload();
+    window.AAL?.setStage('Application error: '+(e.message||e.name),'err');
+    $('#diag').textContent=e.name==='NotAllowedError'?'Camera permission was blocked. Allow camera access, reload, and try again.':e.name==='NotReadableError'?'The camera is busy or blocked by Windows privacy settings. Close Teams/Zoom and try again.':'The camera, 3D anatomy or tracking models could not load. Use current Edge or Chrome through HTTPS/localhost (model.glb must be served next to index.html) and check the internet connection.';
+  }
+}
+
+function loop(){
+  if(!running)return;requestAnimationFrame(loop);
+  try{
+    if(video.readyState>=2&&video.currentTime!==last){
+      last=video.currentTime;let now=performance.now();if(now<=lastTs)now=lastTs+1;lastTs=now;const t=now/1000;
+      view=makeView(video.videoWidth,video.videoHeight,stage.clientWidth,stage.clientHeight);
+      const pr=pose.detectForVideo(video,now),hr=hands.detectForVideo(video,now),L=pr.landmarks?.[0];
+      const res=L?tracker.update(L,t,view):null;
+      if(res&&!res.held)lostFrames=0;else lostFrames++;
+      if(res&&lostFrames<=20){
+        if(!tracked){tracked=true;applyVisibility()}
+        // fingers: smoothed hand landmarks drive the finger bones / digital nerves
+        const hw=handTracker.update(hr.landmarks,res.lm,view,t);let changed=false;
+        for(const s of ['l','r']){
+          if(hw[s]){handSeen[s]=t;handsNow[s]=hw[s];updateHandRig(handRig[s],hw[s])}
+          const act=t-handSeen[s]<.25;if(act!==handActive[s]){handActive[s]=act;changed=true}
+          if(!act)handsNow[s]=null;
+        }
+        if(changed)applyVisibility();
+        // jaw: mouth openness from the face landmarker swings the mandible and lower teeth about the jaw hinge
+        let raw=0;
+        if(face&&needFace()){try{const fr=face.detectForVideo(video,now),fl=fr.faceLandmarks?.[0];raw=fl?mouthOpenness({blendshapes:fr.faceBlendshapes?.[0],landmarks:fl}):0}catch(e){console.warn('Face tracking stopped',e);face=null}}
+        jawOpen=jawF.filter(raw,t);{const o=Math.min(1,Math.max(0,(jawOpen-.05)/.95));jawM4.set(...jawMatrix(jawPivot,JAW_MAX*o,.014*o))};
+        lastMats=res.mats;articulate(res.mats);drawMarkers(res);
+        const H=(hr.landmarks||[]).find(extended);point(H?.[8],now);
+        const q=Math.round(L.reduce((a,p)=>a+(p.visibility||0),0)/L.length*100);
+        $('#bar').style.width=q+'%';$('#quality').textContent=q>74?'Strong tracking':q>50?'Fair tracking':'Adjust position';$('#hint').textContent=q>65?'Extend one index finger and point at a structure.':'Keep head, hands and feet in frame.';
+        $('#trk').textContent='Hands: '+(['l','r'].filter(s=>handActive[s]).map(s=>s.toUpperCase()).join(' + ')||'none')+' · Jaw: '+(face?Math.round(jawOpen*100)+'% open':'not available');
+      }else{
+        if(tracked&&lostFrames>20){tracked=false;tracker.reset();handTracker.reset();lastMats=null;handActive.l=handActive.r=false;handsNow.l=handsNow.r=null;applyVisibility();clearPoint()}
+        drawMarkers(null);$('#quality').textContent='Body not detected';$('#bar').style.width='8%';$('#hint').textContent='Step back so your shoulders are in view.';
+      }
+    }
+  }catch(e){console.error(e);if(!errShown){errShown=true;window.AAL?.setStage('Tracking error: '+(e.message||e.name),'err')}}
+  renderer.render(scene,camera);
+}
+
+window.startAnatomyApp=start;if(window.AAL?.cameraReady)start();
+document.querySelectorAll('.layer').forEach(b=>b.onclick=()=>{document.querySelectorAll('.layer').forEach(x=>x.classList.remove('active'));b.classList.add('active');setSystem(b.dataset.system)});
+$('#opacity').oninput=e=>{setAlpha(e.target.value/100);$('#out').value=e.target.value+'%'};
+$('#markers').onchange=()=>{if(!$('#markers').checked&&view)drawMarkers(null)};
+function setMirror(v){mirrored=v;[video,canvas,lmCanvas].forEach(x=>x.classList.toggle('mirrored',mirrored));$('#mirror').textContent='Mirror '+(mirrored?'on':'off')}
+$('#mirror').onclick=()=>setMirror(!mirrored);
+async function switchCamera(){
+  const btns=[$('#camera'),$('#flip')],md=navigator.mediaDevices;if(!window.AAL?.stream||!md?.enumerateDevices){window.AAL?.setStage('Start the camera first.');return}
+  btns.forEach(b=>b.disabled=true);const old=window.AAL.stream,ot=old.getVideoTracks()[0],os=ot?.getSettings()||{};
+  const open=c=>md.getUserMedia({video:{...c,width:{ideal:1280},height:{ideal:720}},audio:false});
+  try{
+    const cams=(await md.enumerateDevices()).filter(d=>d.kind==='videoinput');
+    const next=cams.length>1?{deviceId:{exact:cams[(Math.max(0,cams.findIndex(d=>d.deviceId===os.deviceId))+1)%cams.length].deviceId}}
+                            :{facingMode:os.facingMode==='environment'?'user':'environment'};   // phones may expose one logical camera
+    old.getTracks().forEach(t=>t.stop());                      // many devices cannot open two cameras at once
+    let ns;try{ns=await open(next)}catch(e){ns=await open(os.deviceId?{deviceId:{exact:os.deviceId}}:{facingMode:'user'});window.AAL.setStage('Could not switch camera: '+(e.message||e.name),'err')}
+    const nt=ns.getVideoTracks()[0],nset=nt.getSettings();
+    window.AAL.stream=stream=ns;video.srcObject=ns;await video.play();last=-1;tracker?.reset();handTracker?.reset();jawF.reset();
+    const rear=nset.facingMode==='environment'||/back|rear|environment/i.test(nt.label);setMirror(!rear);   // only selfie cameras are mirrored
+    if(nset.deviceId===os.deviceId&&cams.length<=1)window.AAL.setStage('No other camera found on this device.');
+    else window.AAL.setStage('Camera: '+(nt.label||'switched'),'ok');
+  }catch(e){console.error(e);window.AAL.setStage('Camera switch failed: '+(e.message||e.name),'err')}
+  btns.forEach(b=>b.disabled=false);
+}
+$('#camera').onclick=$('#flip').onclick=switchCamera;
+$('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():stage.requestFullscreen();
+$('#close').onclick=closeModal;
+window.addEventListener('beforeunload',()=>stream?.getTracks().forEach(t=>t.stop()));
+</script></body></html>
